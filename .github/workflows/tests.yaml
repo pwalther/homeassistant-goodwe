@@ -1,0 +1,38 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    name: Library (vendored goodwe)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: custom_components/goodwe/vendor
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Run library tests
+        run: python -m unittest discover -s tests -t .
+
+  integration:
+    name: Integration (Home Assistant)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install Home Assistant test package
+        run: pip install -r requirements_test.txt
+      - name: Run integration tests
+        run: pytest
