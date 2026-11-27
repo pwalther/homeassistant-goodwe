@@ -157,6 +157,12 @@ pytest
 Both run on every push in GitHub Actions, together with hassfest and the
 Marketplace repository checks.
 
+The built-in integration is updated together with Home Assistant core; this
+fork is not. As an early warning, the "Next Home Assistant" workflow runs the
+integration tests once a week against the newest Home Assistant version,
+betas included. If it fails, sync the integration with core (see above)
+before upgrading Home Assistant.
+
 ### Release
 
 Home Assistant only offers an update when there is a new GitHub release, and

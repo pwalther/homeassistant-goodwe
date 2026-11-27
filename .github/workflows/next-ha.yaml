@@ -1,0 +1,39 @@
+name: Next Home Assistant
+
+# Early warning. The built-in GoodWe integration is updated together with Home
+# Assistant core; this fork is not. Once a week the integration tests run
+# against the newest Home Assistant test package on PyPI, pre-releases
+# included, so a core change that breaks the fork shows up while that version
+# is still in beta.
+
+on:
+  schedule:
+    # Thursday morning: the first beta of a month comes out on a Wednesday.
+    - cron: "17 5 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Integration tests (newest Home Assistant, betas included)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the newest Home Assistant test package
+        run: pip install --pre --upgrade pytest-homeassistant
+      - name: Show the Home Assistant version under test
+        run: pip list | grep -i -E "^(homeassistant|pytest-homeassistant) "
+      - name: Run integration tests
+        run: pytest
+
+  hassfest:
+    name: Hassfest (current rules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: home-assistant/actions/hassfest@master
