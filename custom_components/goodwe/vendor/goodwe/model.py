@@ -124,6 +124,8 @@ SINGLE_PHASE_MODEL_NAMES = (
     "DNS",
 )
 
+EHA_G20_MODELS = ("NAH",)
+
 
 def is_single_phase(inverter: Inverter) -> bool:
     model_name = inverter.model_name or ""
@@ -146,6 +148,10 @@ def is_2_battery(inverter: Inverter) -> bool:
 
 def is_745_lv_platform(inverter: Inverter) -> bool:
     return any(model in inverter.serial_number for model in PLATFORM_745_LV_MODELS)
+
+
+def is_eha_g20(inverter: Inverter) -> bool:
+    return any(model in inverter.serial_number for model in EHA_G20_MODELS)
 
 
 def is_745_platform(inverter: Inverter) -> bool:
