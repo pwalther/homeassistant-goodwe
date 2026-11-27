@@ -3,8 +3,8 @@
 import logging
 from typing import Any, override
 
-from goodwe import Inverter, InverterError, connect
-from goodwe.const import GOODWE_TCP_PORT, GOODWE_UDP_PORT
+from .vendor.goodwe import Inverter, InverterError, connect
+from .vendor.goodwe.const import GOODWE_TCP_PORT, GOODWE_UDP_PORT
 import probatio
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult

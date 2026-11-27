@@ -1,0 +1,2 @@
+# Keep in step with the Home Assistant version the integration targets.
+pytest-homeassistant==2026.11.3

@@ -3,12 +3,12 @@
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
-from goodwe import InverterError, SensorKind
-from goodwe.sensor import Current
+from custom_components.goodwe.vendor.goodwe import InverterError, SensorKind
+from custom_components.goodwe.vendor.goodwe.sensor import Current
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from homeassistant.components.goodwe.const import (
+from custom_components.goodwe.const import (
     CONF_MODEL_FAMILY,
     DEFAULT_NAME,
     DOMAIN,
@@ -276,7 +276,7 @@ async def test_grid_export_limit_max(
     )
     config_entry.add_to_hass(hass)
 
-    with patch("homeassistant.components.goodwe.PLATFORMS", [Platform.NUMBER]):
+    with patch("custom_components.goodwe.PLATFORMS", [Platform.NUMBER]):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
         await hass.async_block_till_done()
 

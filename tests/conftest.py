@@ -1,10 +1,10 @@
-"""Fixtures for the Aladdin Connect integration tests."""
+"""Fixtures for the GoodWe integration tests."""
 
 from collections.abc import Generator
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from goodwe import Inverter
-from goodwe.const import GOODWE_UDP_PORT
+from custom_components.goodwe.vendor.goodwe import Inverter
+from custom_components.goodwe.vendor.goodwe.const import GOODWE_UDP_PORT
 import pytest
 
 TEST_HOST = "1.2.3.4"
@@ -31,9 +31,9 @@ def fixture_mock_inverter() -> Generator[MagicMock]:
 
     with (
         patch(
-            "homeassistant.components.goodwe.config_flow.connect",
+            "custom_components.goodwe.config_flow.connect",
             return_value=mock_inverter,
         ),
-        patch("homeassistant.components.goodwe.connect", return_value=mock_inverter),
+        patch("custom_components.goodwe.connect", return_value=mock_inverter),
     ):
         yield mock_inverter

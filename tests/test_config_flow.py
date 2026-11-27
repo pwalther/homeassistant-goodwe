@@ -2,12 +2,12 @@
 
 from unittest.mock import MagicMock, patch
 
-from goodwe import InverterError
-from goodwe.const import GOODWE_UDP_PORT
+from custom_components.goodwe.vendor.goodwe import InverterError
+from custom_components.goodwe.vendor.goodwe.const import GOODWE_UDP_PORT
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from homeassistant.components.goodwe.const import (
+from custom_components.goodwe.const import (
     CONF_MODEL_FAMILY,
     DEFAULT_NAME,
     DOMAIN,
@@ -34,7 +34,7 @@ async def test_manual_setup(hass: HomeAssistant, mock_inverter: MagicMock) -> No
 
     with (
         patch(
-            "homeassistant.components.goodwe.async_setup_entry", return_value=None
+            "custom_components.goodwe.async_setup_entry", return_value=None
         ) as mock_setup_entry,
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -70,7 +70,7 @@ async def test_manual_setup_already_exists(
     assert result["step_id"] == "user"
     assert not result["errors"]
 
-    with patch("homeassistant.components.goodwe.async_setup_entry", return_value=None):
+    with patch("custom_components.goodwe.async_setup_entry", return_value=None):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_HOST: TEST_HOST}
         )
@@ -91,7 +91,7 @@ async def test_manual_setup_device_offline(hass: HomeAssistant) -> None:
     assert not result["errors"]
 
     with patch(
-        "homeassistant.components.goodwe.config_flow.connect",
+        "custom_components.goodwe.config_flow.connect",
         side_effect=InverterError,
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -102,7 +102,7 @@ async def test_manual_setup_device_offline(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_HOST: "connection_error"}
 
-    with patch("homeassistant.components.goodwe.async_setup_entry", return_value=None):
+    with patch("custom_components.goodwe.async_setup_entry", return_value=None):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_HOST: TEST_HOST}
         )

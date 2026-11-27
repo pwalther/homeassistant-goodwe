@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import logging
 from typing import override
 
-from goodwe import Inverter, InverterError
+from .vendor.goodwe import Inverter, InverterError
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
 from homeassistant.const import EntityCategory

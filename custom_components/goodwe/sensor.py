@@ -7,7 +7,7 @@ from decimal import Decimal
 import logging
 from typing import Any, override
 
-from goodwe import Inverter, Sensor, SensorKind
+from .vendor.goodwe import Inverter, Sensor, SensorKind
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,

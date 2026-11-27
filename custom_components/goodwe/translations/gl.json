@@ -1,0 +1,51 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "O dispositivo xa est\u00e1 configurado"
+        },
+        "error": {
+            "connection_error": "Non se puido conectar"
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "host": "Enderezo IP"
+                },
+                "description": "Conectar co inversor",
+                "title": "Inversor GoodWe"
+            }
+        }
+    },
+    "entity": {
+        "button": {
+            "synchronize_clock": {
+                "name": "Sincronizar o reloxo do inversor"
+            }
+        },
+        "number": {
+            "battery_charge_current": {
+                "name": "L\u00edmite de corrente de carga da bater\u00eda"
+            },
+            "battery_discharge_depth": {
+                "name": "Profundidade de descarga (na rede)"
+            },
+            "grid_export_limit": {
+                "name": "L\u00edmite de exportaci\u00f3n \u00e1 rede"
+            }
+        },
+        "select": {
+            "operation_mode": {
+                "name": "Modo de funcionamento do inversor",
+                "state": {
+                    "backup": "Modo de respaldo",
+                    "eco": "Modo eco",
+                    "eco_charge": "Modo de carga eco",
+                    "eco_discharge": "Modo de descarga eco",
+                    "general": "Modo xeral",
+                    "off_grid": "Modo sen conexi\u00f3n \u00e1 rede",
+                    "peak_shaving": "Modo de recorte de picos"
+                }
+            }
+        }
+    }
+}

@@ -1,7 +1,7 @@
 """The Goodwe inverter component."""
 
-from goodwe import Inverter, InverterError, connect
-from goodwe.const import GOODWE_UDP_PORT
+from .vendor.goodwe import Inverter, InverterError, connect
+from .vendor.goodwe.const import GOODWE_UDP_PORT
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant

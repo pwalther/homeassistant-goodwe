@@ -2,10 +2,10 @@
 
 from unittest.mock import MagicMock, patch
 
-from goodwe import InverterError
+from custom_components.goodwe.vendor.goodwe import InverterError
 from pytest_homeassistant.common import MockConfigEntry
 
-from homeassistant.components.goodwe import CONF_MODEL_FAMILY, DOMAIN
+from custom_components.goodwe import CONF_MODEL_FAMILY, DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -53,11 +53,11 @@ async def test_setup_connect_not_ready(hass: HomeAssistant) -> None:
 
     with (
         patch(
-            "homeassistant.components.goodwe.connect",
+            "custom_components.goodwe.connect",
             side_effect=InverterError,
         ) as mock_connect,
         patch(
-            "homeassistant.components.goodwe.config_flow.connect",
+            "custom_components.goodwe.config_flow.connect",
             side_effect=InverterError,
         ),
     ):

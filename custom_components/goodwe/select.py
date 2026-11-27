@@ -3,7 +3,7 @@
 import logging
 from typing import override
 
-from goodwe import Inverter, InverterError, OperationMode
+from .vendor.goodwe import Inverter, InverterError, OperationMode
 
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
 from homeassistant.const import EntityCategory
