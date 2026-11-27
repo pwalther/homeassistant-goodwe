@@ -802,6 +802,9 @@ class ET(Inverter):
         # Read separately: the 36000 block already uses the 125-register limit.
         self._READ_METER2_DATA: ProtocolCommand = self._read_command(0x8D25, 0x02)
         self._READ_BATTERY_INFO: ProtocolCommand = self._read_command(0x9088, 0x003C)
+        # The battery read as it was before the cell energy totals (37056-37059)
+        # were added, for inverters that do not serve the longer block.
+        self._READ_BATTERY_INFO_BASIC: ProtocolCommand = self._read_command(0x9088, 0x0018)
         self._READ_BATTERY2_INFO: ProtocolCommand = self._read_command(0x9858, 0x0016)
         self._READ_BATTERY2_INFO_EXTENDED = self._read_command(0x89BE, 0x06)
         self._READ_MPPT_DATA: ProtocolCommand = self._read_command(0x89E5, 0x3D)
@@ -809,6 +812,9 @@ class ET(Inverter):
         self._has_peak_shaving: bool = True
         self._has_ems_42000: bool = False
         self._has_battery: bool = False
+        # None until the inverter has answered (True) or refused (False) the
+        # longer battery read that includes the cell energy totals.
+        self._has_battery_cell_energy: bool | None = None
         self._has_battery2: bool = False
         self._has_meter_extended: bool = False
         self._has_meter_extended2: bool = False
@@ -993,6 +999,44 @@ class ET(Inverter):
             except RequestFailedException:
                 logger.debug("Cannot read EMS registers 42000, using 47509.")
 
+    async def _read_battery_info(self) -> ProtocolResponse:
+        """Read the battery registers, with the cell energy totals where available.
+
+        Not every inverter is known to serve the block up to 37059. Until the
+        longer read has been answered once, a refusal (or silence, while the
+        original read still gets an answer) switches to the original 24
+        registers for good and drops the sensors beyond them, so the remaining
+        battery values keep working exactly as before. Once the longer read has
+        been answered, a failure is an ordinary communication error.
+        """
+        if self._has_battery_cell_energy is False:
+            return await self._read_from_socket(self._READ_BATTERY_INFO_BASIC)
+        try:
+            response = await self._read_from_socket(self._READ_BATTERY_INFO)
+            self._has_battery_cell_energy = True
+            return response
+        except RequestRejectedException as ex:
+            if self._has_battery_cell_energy or ex.message != ILLEGAL_DATA_ADDRESS:
+                raise
+        except RequestFailedException:
+            if self._has_battery_cell_energy:
+                raise
+        # Raises if the battery registers cannot be read at all; the state then
+        # stays undecided and the caller handles it as it always did.
+        response = await self._read_from_socket(self._READ_BATTERY_INFO_BASIC)
+        logger.info(
+            "Battery cell energy totals not supported, using the basic battery read."
+        )
+        self._has_battery_cell_energy = False
+        basic_end = (
+            self._READ_BATTERY_INFO_BASIC.first_address
+            + self._READ_BATTERY_INFO_BASIC.value
+        )
+        self._sensors_battery = tuple(
+            s for s in self._sensors_battery if s.offset < basic_end
+        )
+        return response
+
     async def read_runtime_data(self) -> dict[str, Any]:
         response = await self._read_from_socket(self._READ_RUNNING_DATA)
         data = self._map_response(response, self._sensors)
@@ -1005,7 +1049,7 @@ class ET(Inverter):
         if data.get("battery_mode", 0) != 0:
             self._has_battery = True
             try:
-                response = await self._read_from_socket(self._READ_BATTERY_INFO)
+                response = await self._read_battery_info()
                 data.update(self._map_response(response, self._sensors_battery))
             except RequestRejectedException as ex:
                 if ex.message == ILLEGAL_DATA_ADDRESS:

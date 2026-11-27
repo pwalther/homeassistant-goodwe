@@ -21,6 +21,11 @@ class EtMock(TestCase, ET):
 
     def mock_response(self, command: ProtocolCommand, filename: str):
         self._mock_responses[command] = filename
+        if command == self._READ_BATTERY_INFO:
+            # The same capture also answers the original, shorter battery read.
+            # Captures holding only those 24 registers do not validate against
+            # the longer read, like an inverter that does not answer it.
+            self._mock_responses[self._READ_BATTERY_INFO_BASIC] = filename
 
     async def _read_from_socket(self, command: ProtocolCommand) -> ProtocolResponse:
         """Mock UDP communication"""
@@ -516,7 +521,7 @@ class GW10K_ET_fw1023_Test(EtMock):
         self.sensor_map = {s.id_: s for s in self.sensors()}
 
         data = self.loop.run_until_complete(self.read_runtime_data())
-        self.assertEqual(145, len(data))
+        self.assertEqual(147, len(data))
 
         self.assertSensor(
             "timestamp",
@@ -748,7 +753,7 @@ class GEH10_1U_10_Test(EtMock):
         self.sensor_map = {s.id_: s for s in self.sensors()}
 
         data = self.loop.run_until_complete(self.read_runtime_data())
-        self.assertEqual(125, len(data))
+        self.assertEqual(127, len(data))
 
         self.assertSensor(
             "timestamp",

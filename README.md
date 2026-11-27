@@ -73,6 +73,7 @@ resolved.
 | [144](https://github.com/marcelblijleven/goodwe/pull/144) | ET: PV string power ppv5-ppv16 |
 | [145](https://github.com/marcelblijleven/goodwe/pull/145) | Modbus/TCP port 502 fallback in `discover()` |
 | [150](https://github.com/marcelblijleven/goodwe/pull/150) | Fix hardcoded 100% SoC limit in EcoModeV2 discharge |
+| [151](https://github.com/marcelblijleven/goodwe/pull/151) | ET: battery cell-side energy totals, read with a longer battery block (see the fallback below) |
 | [152](https://github.com/marcelblijleven/goodwe/pull/152) | ET: `restart()` (library only) |
 | [153](https://github.com/marcelblijleven/goodwe/pull/153) | ET: off-grid SoC recovery setting |
 | [154](https://github.com/marcelblijleven/goodwe/pull/154) | ET: external Meter 2 power on EHA-G20 |
@@ -83,13 +84,21 @@ resolved.
 
 Not merged:
 
-- [151](https://github.com/marcelblijleven/goodwe/pull/151) (battery cell-side
-  energy totals): it enlarges the battery read of every ET inverter from 24 to
-  60 registers without updating the recorded responses, so seven existing
-  tests fail. An inverter that rejects the longer read would lose all its
-  battery sensors.
 - [48](https://github.com/marcelblijleven/goodwe/pull/48) (extra ES settings
   fields): left out on purpose; it conflicts with upstream `master`.
+
+### Library code that exists only here
+
+The aim is to stay a superset of the upstream library: same sensor ids, same
+public API, upstream changes merged unmodified. One addition has no upstream
+counterpart:
+
+- `ET._read_battery_info()`: PR 151 enlarges the battery read of every ET
+  inverter from 24 to 60 registers. If an inverter refuses the longer read, or
+  does not answer it while the original read still works, the library goes
+  back to the original 24 registers for that connection and leaves out the two
+  new sensors. Once the longer read has been answered, behaviour is exactly
+  that of PR 151.
 
 ## Maintaining
 
