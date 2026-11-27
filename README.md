@@ -46,7 +46,7 @@ logger:
 | Path | Upstream | Imported from |
 | --- | --- | --- |
 | `custom_components/goodwe/` | `homeassistant/components/goodwe` in home-assistant/core | `dev` at `3f5a799` (identical to 2026.11.3 plus the change that disables the timestamp sensor by default) |
-| `custom_components/goodwe/vendor/` | marcelblijleven/goodwe (whole repository) | `master` at `66dfcdd` (v0.4.10) |
+| `custom_components/goodwe/vendor/` | marcelblijleven/goodwe (whole repository) | `master` at `66dfcdd` (v0.4.10), plus the pull requests listed below |
 | `tests/` | `tests/components/goodwe` in home-assistant/core | 2026.11.3 |
 
 Differences from upstream at import time: the integration imports the library
@@ -55,6 +55,41 @@ from `.vendor.goodwe` instead of the installed `goodwe` package, and
 
 The library was added with `git subtree`, including its full history. That is
 what makes upstream pull requests mergeable here as real merges.
+
+### Merged library pull requests
+
+These open pull requests of marcelblijleven/goodwe are merged here. Where two
+of them touched the same code or test, the merge commit says how it was
+resolved.
+
+| PR | What it does |
+| --- | --- |
+| [112](https://github.com/marcelblijleven/goodwe/pull/112) | ET: smart charging peak power limit setting |
+| [133](https://github.com/marcelblijleven/goodwe/pull/133) | Fix ETT eco mode |
+| [136](https://github.com/marcelblijleven/goodwe/pull/136) | DTLS transport for newer Wi-Fi/LAN Kit-20 firmware (library only, the integration does not use it yet) |
+| [137](https://github.com/marcelblijleven/goodwe/pull/137) | DT: grid connection point sensors and ISO resistance |
+| [138](https://github.com/marcelblijleven/goodwe/pull/138) | Support for GW8000M-ES-C10 (ESC platform) |
+| [143](https://github.com/marcelblijleven/goodwe/pull/143) | ES: verify eco mode schedule writes, fall back to V1 registers |
+| [144](https://github.com/marcelblijleven/goodwe/pull/144) | ET: PV string power ppv5-ppv16 |
+| [145](https://github.com/marcelblijleven/goodwe/pull/145) | Modbus/TCP port 502 fallback in `discover()` |
+| [150](https://github.com/marcelblijleven/goodwe/pull/150) | Fix hardcoded 100% SoC limit in EcoModeV2 discharge |
+| [152](https://github.com/marcelblijleven/goodwe/pull/152) | ET: `restart()` (library only) |
+| [153](https://github.com/marcelblijleven/goodwe/pull/153) | ET: off-grid SoC recovery setting |
+| [154](https://github.com/marcelblijleven/goodwe/pull/154) | ET: external Meter 2 power on EHA-G20 |
+| [156](https://github.com/marcelblijleven/goodwe/pull/156) | Keep the request lock across retries, count retries per request |
+| [159](https://github.com/marcelblijleven/goodwe/pull/159) | ET: keep battery sensors when `battery_mode` briefly reports 0 |
+| [162](https://github.com/marcelblijleven/goodwe/pull/162) | DT: single-phase grid export limit read as a block from 40327 |
+| [164](https://github.com/marcelblijleven/goodwe/pull/164) | ET: 32-bit power registers and EMS registers 42000-42005 for platform 745/753 and inverters above 30 kW |
+
+Not merged:
+
+- [151](https://github.com/marcelblijleven/goodwe/pull/151) (battery cell-side
+  energy totals): it enlarges the battery read of every ET inverter from 24 to
+  60 registers without updating the recorded responses, so seven existing
+  tests fail. An inverter that rejects the longer read would lose all its
+  battery sensors.
+- [48](https://github.com/marcelblijleven/goodwe/pull/48) (extra ES settings
+  fields): left out on purpose; it conflicts with upstream `master`.
 
 ## Maintaining
 
@@ -95,9 +130,10 @@ yet.
 
 ### Run the tests
 
-Library tests need nothing but Python:
+Library tests need Python and pyOpenSSL (for the DTLS transport tests):
 
 ```shell
+pip install pyOpenSSL
 cd custom_components/goodwe/vendor
 python -m unittest discover -s tests -t .
 ```
