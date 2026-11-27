@@ -25,3 +25,8 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # The check only looks for a brand/ folder here or an entry under
+          # custom_integrations/ in home-assistant/brands. This integration
+          # keeps the core "goodwe" domain, whose icon Home Assistant already
+          # serves, so no copy of the logo is shipped.
+          ignore: brands
