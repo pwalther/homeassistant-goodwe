@@ -25,9 +25,14 @@ jobs:
         with:
           python-version: "3.14"
       - name: Install the newest Home Assistant test package
-        # The bluetooth extra pins habluetooth to what that Home Assistant
-        # version ships, see requirements_test.txt.
-        run: pip install --pre --upgrade "pytest-homeassistant[bluetooth]"
+        # With the constraints of that Home Assistant version, like core's own
+        # tests and requirements_test.txt.
+        run: |
+          version="$(pip index versions --pre pytest-homeassistant | sed -n '1s/.*(\(.*\)).*/\1/p')"
+          echo "Newest version: $version"
+          pip install \
+            -c "https://raw.githubusercontent.com/home-assistant/core/$version/homeassistant/package_constraints.txt" \
+            "pytest-homeassistant==$version"
       - name: Show the Home Assistant version under test
         run: pip list | grep -i -E "^(homeassistant|pytest-homeassistant) "
       - name: Run integration tests

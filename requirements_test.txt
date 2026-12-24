@@ -1,5 +1,6 @@
-# Keep in step with the Home Assistant version the integration targets.
-# The bluetooth extra pins habluetooth to the version that Home Assistant
-# release ships. GoodWe does not use Bluetooth, but the test plugin patches
-# habluetooth for every test and breaks with a newer one (core#199666).
-pytest-homeassistant[bluetooth]==2026.11.3
+# Keep both versions in step with the Home Assistant version the integration
+# targets. The constraints file is the one Home Assistant core uses for its own
+# tests (-c homeassistant/package_constraints.txt), so the tests run with
+# exactly the package versions that release ships.
+-c https://raw.githubusercontent.com/home-assistant/core/2026.11.3/homeassistant/package_constraints.txt
+pytest-homeassistant==2026.11.3
