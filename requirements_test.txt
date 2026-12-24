@@ -1,2 +1,5 @@
 # Keep in step with the Home Assistant version the integration targets.
-pytest-homeassistant==2026.11.3
+# The bluetooth extra pins habluetooth to the version that Home Assistant
+# release ships. GoodWe does not use Bluetooth, but the test plugin patches
+# habluetooth for every test and breaks with a newer one (core#199666).
+pytest-homeassistant[bluetooth]==2026.11.3
