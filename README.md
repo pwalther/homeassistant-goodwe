@@ -45,9 +45,9 @@ logger:
 
 | Path | Upstream | Imported from |
 | --- | --- | --- |
-| `custom_components/goodwe/` | `homeassistant/components/goodwe` in home-assistant/core | `dev` at `3f5a799` (identical to 2026.11.3 plus the change that disables the timestamp sensor by default) |
+| `custom_components/goodwe/` | `homeassistant/components/goodwe` in home-assistant/core | 2026.12.3 |
 | `custom_components/goodwe/vendor/` | marcelblijleven/goodwe (whole repository) | `master` at `66dfcdd` (v0.4.10), plus the pull requests listed below |
-| `tests/` | `tests/components/goodwe` in home-assistant/core | 2026.11.3 |
+| `tests/` | `tests/components/goodwe` in home-assistant/core | 2026.11.3, `test_init.py` from 2026.12.3 |
 
 Differences from upstream at import time: the integration imports the library
 from `.vendor.goodwe` instead of the installed `goodwe` package, and
@@ -130,10 +130,10 @@ The integration was copied, not merged, so this is a manual diff. In a clone
 of home-assistant/core:
 
 ```shell
-git diff 3f5a799..dev -- homeassistant/components/goodwe tests/components/goodwe
+git diff 2026.12.3..dev -- homeassistant/components/goodwe tests/components/goodwe
 ```
 
-Apply what you want here and update the commit in the table above. Core code
+Apply what you want here and update the version in the table above. Core code
 on `dev` may use APIs that the Home Assistant release you run does not have
 yet.
 
