@@ -9,7 +9,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.goodwe import CONF_MODEL_FAMILY, DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.setup import async_setup_component
 
 from .conftest import TEST_HOST, TEST_PORT
@@ -40,7 +40,8 @@ async def test_migration(
 
 
 async def test_setup_connect_not_ready(hass: HomeAssistant) -> None:
-    """Test that setup raises ConfigEntryNotReady when inverter is unreachable."""
+    """Test that an unreachable inverter triggers port discovery only after startup."""
+    hass.set_state(CoreState.not_running)
     config_entry = MockConfigEntry(
         version=2,
         domain=DOMAIN,
@@ -60,11 +61,16 @@ async def test_setup_connect_not_ready(hass: HomeAssistant) -> None:
         patch(
             "custom_components.goodwe.config_flow.connect",
             side_effect=InverterError,
-        ),
+        ) as mock_discover,
     ):
         await hass.config_entries.async_setup(config_entry.entry_id)
-        await hass.async_block_till_done()
+        assert config_entry.state is ConfigEntryState.SETUP_RETRY
+        mock_discover.assert_not_awaited()
 
+        await hass.async_start()
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    mock_discover.assert_awaited()
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
     # Verify connect is called with limited retries to avoid blocking startup
     assert mock_connect.call_args.kwargs["retries"] <= 3
