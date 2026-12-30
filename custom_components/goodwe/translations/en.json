@@ -1,12 +1,20 @@
 {
     "config": {
         "abort": {
-            "already_configured": "Device is already configured"
+            "already_configured": "Device is already configured",
+            "unique_id_mismatch": "The inverter at this address is not the one that was originally configured."
         },
         "error": {
             "connection_error": "Failed to connect"
         },
         "step": {
+            "reconfigure": {
+                "data": {
+                    "host": "IP address"
+                },
+                "description": "Connect to inverter",
+                "title": "GoodWe inverter"
+            },
             "user": {
                 "data": {
                     "host": "IP address"
