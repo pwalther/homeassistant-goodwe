@@ -45,9 +45,9 @@ logger:
 
 | Path | Upstream | Imported from |
 | --- | --- | --- |
-| `custom_components/goodwe/` | `homeassistant/components/goodwe` in home-assistant/core | 2026.12.3 |
+| `custom_components/goodwe/` | `homeassistant/components/goodwe` in home-assistant/core | 2026.12.3, plus the pull requests listed below |
 | `custom_components/goodwe/vendor/` | marcelblijleven/goodwe (whole repository) | `master` at `66dfcdd` (v0.4.10), plus the pull requests listed below |
-| `tests/` | `tests/components/goodwe` in home-assistant/core | 2026.11.3, `test_init.py` from 2026.12.3 |
+| `tests/` | `tests/components/goodwe` in home-assistant/core | 2026.11.3, `test_init.py` from 2026.12.3, plus the tests of those pull requests |
 
 Differences from upstream at import time: the integration imports the library
 from `.vendor.goodwe` instead of the installed `goodwe` package, and
@@ -81,11 +81,38 @@ resolved.
 | [159](https://github.com/marcelblijleven/goodwe/pull/159) | ET: keep battery sensors when `battery_mode` briefly reports 0 |
 | [162](https://github.com/marcelblijleven/goodwe/pull/162) | DT: single-phase grid export limit read as a block from 40327 |
 | [164](https://github.com/marcelblijleven/goodwe/pull/164) | ET: 32-bit power registers and EMS registers 42000-42005 for platform 745/753 and inverters above 30 kW |
+| [167](https://github.com/marcelblijleven/goodwe/pull/167) | ES: BP inverters get multi-register settings written one register at a time |
+| [172](https://github.com/marcelblijleven/goodwe/pull/172) | ET: recognise ETA-G20 (`NBG`) as platform 745: Self use mode, grid meter energy below 15 kW |
+| [173](https://github.com/marcelblijleven/goodwe/pull/173) | ES: eco charge/discharge on BP inverters with ARM firmware below 7 |
+| [179](https://github.com/marcelblijleven/goodwe/pull/179) | ET: keep PV3 on 3-MPPT models below 15 kW |
 
 Not merged:
 
-- [48](https://github.com/marcelblijleven/goodwe/pull/48) (extra ES settings
-  fields): left out on purpose; it conflicts with upstream `master`.
+- [48](https://github.com/marcelblijleven/goodwe/pull/48) (extra ES settings fields): left out on
+  purpose; it conflicts with upstream `master`.
+- [169](https://github.com/marcelblijleven/goodwe/pull/169) (ET: extended model name),
+  [170](https://github.com/marcelblijleven/goodwe/pull/170) (ES: BP export limit) and
+  [174](https://github.com/marcelblijleven/goodwe/pull/174) (ET: battery error and
+  warning labels): the existing tests fail with them.
+- [178](https://github.com/marcelblijleven/goodwe/pull/178) (ET: `modbus` sensor ids):
+  no longer accepts `modbus-35303`, which works today.
+- [180](https://github.com/marcelblijleven/goodwe/pull/180) (GW8K-ETA-G20): still a
+  draft, and it treats every ETA-G20 as 3-MPPT although larger ones report 4.
+- [181](https://github.com/marcelblijleven/goodwe/pull/181) (ET: alarm log): only known to
+  work on a GW8KN-ET; a GW25K-ETA-G20 answers with an invalid page number.
+
+### Merged integration pull requests
+
+These are merged into Home Assistant core for 2027.1 and included here early:
+
+| PR | What it does |
+| --- | --- |
+| [198963](https://github.com/home-assistant/core/pull/198963) | Port discovery waits until Home Assistant has started |
+| [199309](https://github.com/home-assistant/core/pull/199309) | The device page links to SEMS+ |
+| [200071](https://github.com/home-assistant/core/pull/200071) | Reconfigure flow: change the inverter's address in place |
+
+Not included: [189398](https://github.com/home-assistant/core/pull/189398)
+(fast charging), because it changes an error that an existing test relies on.
 
 ### Library code that exists only here
 
