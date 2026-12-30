@@ -1,4 +1,5 @@
 import asyncio
+from types import SimpleNamespace
 from unittest import TestCase
 
 from goodwe.et import ET
@@ -86,3 +87,27 @@ class ModelTagTest(TestCase):
         inverter = self._inverter("9025KNBG00000000")
         modes = asyncio.run(inverter.get_operation_modes(False))
         self.assertIn(OperationMode.SELF_USE, modes)
+
+
+class TestModel(TestCase):
+    """Test MPPT model detection."""
+
+    def test_is_3_mppt_by_model_name(self):
+        """3-MPPT model is detected from model_name even if serial does not match."""
+        inverter = SimpleNamespace(
+            serial_number="9012KEUB000W0000", model_name="GW10K-ET20"
+        )
+        self.assertTrue(is_3_mppt(inverter))
+        self.assertFalse(is_4_mppt(inverter))
+
+    def test_is_3_mppt_by_serial_number(self):
+        """3-MPPT model is detected from serial_number."""
+        inverter = SimpleNamespace(serial_number="9010KMSU000W0000", model_name=None)
+        self.assertTrue(is_3_mppt(inverter))
+
+    def test_is_not_3_mppt(self):
+        """Non-3-MPPT model is not detected as 3-MPPT."""
+        inverter = SimpleNamespace(
+            serial_number="9010KETU000W0000", model_name="GW10K-ET"
+        )
+        self.assertFalse(is_3_mppt(inverter))

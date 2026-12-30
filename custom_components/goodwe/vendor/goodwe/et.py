@@ -10,6 +10,7 @@ from .inverter import EMSMode, Inverter, OperationMode, SensorKind as Kind
 from .modbus import ILLEGAL_DATA_ADDRESS
 from .model import (
     is_2_battery,
+    is_3_mppt,
     is_4_mppt,
     is_745_lv_platform,
     is_745_platform,
@@ -887,12 +888,17 @@ class ET(Inverter):
             self._sensors = tuple(power_32bit.get(s.id_, s) for s in self._sensors)
             self._sensors_map = None
 
-        if not is_4_mppt(self) and self.rated_power < 15000:
+        if is_4_mppt(self) or self.rated_power >= 15000 or is_745_lv_platform(self):
             # platform 745 LV has 2 MPPTs with up to 4 PV strings; keep pv3+pv4
-            if not is_745_lv_platform(self):
-                self._sensors = tuple(
-                    filter(lambda s: "pv3" not in s.id_ and "pv4" not in s.id_, self._sensors)
-                )
+            pass
+        elif is_3_mppt(self):
+            # This inverter does not have 4 MPPTs or PV strings
+            self._sensors = tuple(filter(lambda s: "pv4" not in s.id_, self._sensors))
+        else:
+            # This inverter does not have 3 or 4 MPPTs or PV strings
+            self._sensors = tuple(
+                filter(lambda s: "pv3" not in s.id_ and "pv4" not in s.id_, self._sensors)
+            )
 
         # Verified on EHA-G20 with built-in Meter 1 and external Meter 2.
         self._has_meter2_data = False
