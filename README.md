@@ -83,7 +83,7 @@ resolved.
 | [164](https://github.com/marcelblijleven/goodwe/pull/164) | ET: 32-bit power registers and EMS registers 42000-42005 for platform 745/753 and inverters above 30 kW |
 | [167](https://github.com/marcelblijleven/goodwe/pull/167) | ES: BP inverters get multi-register settings written one register at a time |
 | [169](https://github.com/marcelblijleven/goodwe/pull/169) | ET: full model name from register 45134, e.g. `GW25K-ETA-G20` (see below) |
-| [172](https://github.com/marcelblijleven/goodwe/pull/172) | ET: recognise ETA-G20 (`NBG`) as platform 745: Self use mode, grid meter energy below 15 kW |
+| [172](https://github.com/marcelblijleven/goodwe/pull/172) | ET: recognise ETA-G20 (`NBG`) as platform 745: mode changes also set the eco mode switch, grid meter energy below 15 kW (the library also offers a Self use mode, the integration does not show it) |
 | [173](https://github.com/marcelblijleven/goodwe/pull/173) | ES: eco charge/discharge on BP inverters with ARM firmware below 7 |
 | [174](https://github.com/marcelblijleven/goodwe/pull/174) | ET: battery error and warning texts no longer drop the lower 16 bits |
 | [179](https://github.com/marcelblijleven/goodwe/pull/179) | ET: keep PV3 on 3-MPPT models below 15 kW |
