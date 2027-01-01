@@ -872,14 +872,14 @@ class ET(Inverter):
             logger.debug("Extended model name not available, using legacy model name.")
             return None
         # Modbus registers from 45134 - 45149
-        # ASCII string terminated by NUL or by non-ASCII (0xFF) padding
+        # ASCII string terminated by the first byte that is not printable (NUL or 0xFF padding)
         data = response.response_data()
         for i, value in enumerate(data):
-            if not 0 < value < 0x80:
+            if not 0x20 <= value < 0x7F:
                 data = data[:i]
                 break
         model_name = data.decode("ascii").strip()
-        
+
         if len(model_name) <= 2:
             return None
         return model_name
