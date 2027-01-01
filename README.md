@@ -82,18 +82,18 @@ resolved.
 | [162](https://github.com/marcelblijleven/goodwe/pull/162) | DT: single-phase grid export limit read as a block from 40327 |
 | [164](https://github.com/marcelblijleven/goodwe/pull/164) | ET: 32-bit power registers and EMS registers 42000-42005 for platform 745/753 and inverters above 30 kW |
 | [167](https://github.com/marcelblijleven/goodwe/pull/167) | ES: BP inverters get multi-register settings written one register at a time |
+| [169](https://github.com/marcelblijleven/goodwe/pull/169) | ET: full model name from register 45134, e.g. `GW25K-ETA-G20` (see below) |
 | [172](https://github.com/marcelblijleven/goodwe/pull/172) | ET: recognise ETA-G20 (`NBG`) as platform 745: Self use mode, grid meter energy below 15 kW |
 | [173](https://github.com/marcelblijleven/goodwe/pull/173) | ES: eco charge/discharge on BP inverters with ARM firmware below 7 |
+| [174](https://github.com/marcelblijleven/goodwe/pull/174) | ET: battery error and warning texts no longer drop the lower 16 bits |
 | [179](https://github.com/marcelblijleven/goodwe/pull/179) | ET: keep PV3 on 3-MPPT models below 15 kW |
 
 Not merged:
 
 - [48](https://github.com/marcelblijleven/goodwe/pull/48) (extra ES settings fields): left out on
   purpose; it conflicts with upstream `master`.
-- [169](https://github.com/marcelblijleven/goodwe/pull/169) (ET: extended model name),
-  [170](https://github.com/marcelblijleven/goodwe/pull/170) (ES: BP export limit) and
-  [174](https://github.com/marcelblijleven/goodwe/pull/174) (ET: battery error and
-  warning labels): the existing tests fail with them.
+- [170](https://github.com/marcelblijleven/goodwe/pull/170) (ES: BP export limit): the
+  existing tests fail with it.
 - [178](https://github.com/marcelblijleven/goodwe/pull/178) (ET: `modbus` sensor ids):
   no longer accepts `modbus-35303`, which works today.
 - [180](https://github.com/marcelblijleven/goodwe/pull/180) (GW8K-ETA-G20): still a
@@ -117,7 +117,7 @@ Not included: [189398](https://github.com/home-assistant/core/pull/189398)
 ### Library code that exists only here
 
 The aim is to stay a superset of the upstream library: same sensor ids, same
-public API, upstream changes merged unmodified. One addition has no upstream
+public API, upstream changes merged unmodified. These additions have no upstream
 counterpart:
 
 - `ET._read_battery_info()`: PR 151 enlarges the battery read of every ET
@@ -126,6 +126,11 @@ counterpart:
   back to the original 24 registers for that connection and leaves out the two
   new sensors. Once the longer read has been answered, behaviour is exactly
   that of PR 151.
+- `ET._read_extended_model_name()`: the name of PR 169 ends at the first
+  unprintable byte, so an answer that is not text is not taken for a name.
+- `Inverter.legacy_model_name`: PR 169 replaces the old ten character name, but
+  PR 179 recognises 3-MPPT models by it (`GW10K-ET20`). The old name is kept,
+  and the MPPT checks look at both.
 
 ## Maintaining
 
