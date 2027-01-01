@@ -135,18 +135,22 @@ def is_single_phase(inverter: Inverter) -> bool:
     return any(model in inverter.serial_number for model in SINGLE_PHASE_MODELS)
 
 
-def is_3_mppt(inverter: Inverter) -> bool:
-    return any(
-        model in inverter.serial_number or model in (inverter.model_name or "")
-        for model in MPPT3_MODELS
+def _matches(inverter: Inverter, models: tuple[str, ...]) -> bool:
+    """Is any of the models in the serial number or in either of the model names"""
+    names = (
+        inverter.serial_number,
+        inverter.model_name,
+        getattr(inverter, "legacy_model_name", None),
     )
+    return any(model in (name or "") for model in models for name in names)
+
+
+def is_3_mppt(inverter: Inverter) -> bool:
+    return _matches(inverter, MPPT3_MODELS)
 
 
 def is_4_mppt(inverter: Inverter) -> bool:
-    return any(
-        model in inverter.serial_number or model in (inverter.model_name or "")
-        for model in MPPT4_MODELS
-    )
+    return _matches(inverter, MPPT4_MODELS)
 
 
 def is_2_battery(inverter: Inverter) -> bool:

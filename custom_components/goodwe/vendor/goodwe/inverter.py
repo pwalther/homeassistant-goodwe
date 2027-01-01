@@ -240,6 +240,7 @@ class Inverter(ABC):
         self._consecutive_failures_count: int = 0
 
         self.model_name: str | None = None
+        self.legacy_model_name: str | None = None
         self.serial_number: str | None = None
         self.rated_power: int = 0
         self.ac_output_type: int | None = None

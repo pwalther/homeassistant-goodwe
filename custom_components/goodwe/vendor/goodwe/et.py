@@ -894,9 +894,11 @@ class ET(Inverter):
             response, 4
         )  # 0: 1-phase, 1: 3-phase (4 wire), 2: 3-phase (3 wire)
         self.serial_number = self._decode(response[6:22])  # 35003 - 35010
-        self.model_name = await self._read_extended_model_name() or self._decode(
-            response[22:32]
-        )  # 35011 - 35015
+        # Keep the legacy name too, the model checks know some inverters only by it
+        self.legacy_model_name = self._decode(response[22:32])  # 35011 - 35015
+        self.model_name = (
+            await self._read_extended_model_name() or self.legacy_model_name
+        )
         self.dsp1_version = read_unsigned_int(response, 32)  # 35016
         self.dsp2_version = read_unsigned_int(response, 34)  # 35017
         self.dsp_svn_version = read_unsigned_int(response, 36)  # 35018
